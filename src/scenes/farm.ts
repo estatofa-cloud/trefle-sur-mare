@@ -120,7 +120,11 @@ export class Farm extends Base {
       this.aim(ptr);
       const w = this.world(ptr);
       if (this.touchHive(w)) { this.target = null; this.finger = -1; return; }
-      if (w.distance(this.pos) < 56) this.honk();
+      if (w.distance(this.pos) < 56) {
+        // Garé devant un bâtiment, toucher le tracteur fait aussi entrer.
+        this.aimed = this.nearPad() ?? null;
+        this.honk();
+      }
       else {
         const s = this.solids.find((o) => Math.hypot(w.x - o.x, w.y - o.y) < o.r + 30);
         if (s) this.wobble(s.o);
@@ -404,9 +408,9 @@ export class Farm extends Base {
     const t = this.time.now / 600;
     for (const c of this.crops) if (c.visible) c.rotation = Math.sin(t + c.x * 0.02 + c.y * 0.013) * 0.045;
 
-    const near = PADS.find((q) => Math.hypot(q.x - this.pos.x, q.y - this.pos.y) < 50);
+    const near = this.nearPad();
     if (!near) { if (!PADS.some((q) => Math.hypot(q.x - this.pos.x, q.y - this.pos.y) < 80)) this.armed = true; }
-    else if (this.armed && !this.finishing && this.wants(near)) {
+    else if ((this.armed || this.aimed === near) && !this.finishing && this.wants(near)) {
       lastPad = near;
       // En ressortant, le tracteur est garé juste devant le bâtiment.
       this.pos.set(near.x + 120, near.y + 4);
@@ -415,6 +419,7 @@ export class Farm extends Base {
       this.go(near.scene, near.data);
     }
   }
+  private nearPad() { return PADS.find((q) => Math.hypot(q.x - this.pos.x, q.y - this.pos.y) < 50); }
   /** A-t-on touché ce bâtiment ? La route devant lui ne compte pas quand on suit la flèche vers plus loin. */
   private touches(w: Phaser.Math.Vector2, q: (typeof PADS)[number]) {
     const goal = q.goals.includes(this.hud.goal);
@@ -425,7 +430,7 @@ export class Farm extends Base {
   }
   /** On entre si on a touché ce bâtiment, si on s'y gare, ou si c'est l'objectif : pas juste en passant devant. */
   private wants(q: (typeof PADS)[number]) {
-    return this.aimed === q || (this.parked && !this.target) || (q !== lastPad && q.goals.includes(this.hud.goal));
+    return this.aimed === q || (this.parked && !this.target && this.speed < 8) || (q.goals.includes(this.hud.goal) && (q !== lastPad || !this.target));
   }
   private place() {
     const c = Math.cos(this.head), s = Math.sin(this.head), comb = me().tractor.tool === 'harvest';
