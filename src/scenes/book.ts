@@ -24,7 +24,7 @@ export class Book extends Base {
     persist();
     const g = PAGES[this.page], left = l + 8, w = W - l - r - 118, cw = w / 4, ch = 188;
     this.add.rectangle(0, 0, W, H, 0xffe6b0).setOrigin(0);
-    this.header({ back: () => this.go('Farm'), icon: 'ic_book', ...(this.petit ? { syl: g.syl } : { text: `${g.title} : ${p.stickers.length} autocollants sur ${STICKERS.length}` }) });
+    this.header({ back: () => this.go('Farm'), icon: 'ic_book', ...(this.petit ? { syl: g.syl } : { text: `${g.title} : ${p.stickers.length} autocollant${p.stickers.length > 1 ? 's' : ''} sur ${STICKERS.length}` }) });
     g.list.forEach((s, i) => this.card(s, left + cw * ((i % 4) + 0.5), 192 + Math.floor(i / 4) * (ch + 3), cw - 8, ch - 6));
     // Onglets à droite, comme dans un vrai carnet.
     PAGES.forEach((q, i) => {

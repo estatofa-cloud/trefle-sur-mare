@@ -7,7 +7,7 @@ Jeu de ferme éducatif en français, pour deux enfants de 6 et 8 ans.
 - `npm test` : vérifie les calculs et les règles
 
 Le code : `src/core` (règles, textes, voix, sons, sauvegarde), `src/art` (dessins), `src/scenes` (écrans).
-Les 4 étapes sont faites. Version 1.0.0.
+Les 4 étapes sont faites. Version 1.0.1.
 
 Jouer : https://estatofa-cloud.github.io/trefle-sur-mare/ (version en ligne : le contenu de `dist`, sur la branche `gh-pages`)
 

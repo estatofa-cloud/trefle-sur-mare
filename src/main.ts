@@ -46,7 +46,7 @@ function clock(game: Phaser.Game) {
     if (left > WARN_MS) return;
     if (s instanceof Farm) {
       if (left <= 0) s.sleepy();
-      else if (!p.play.warned && s.hud.scene.isActive()) { p.play.warned = true; s.hud.note('Bientôt, les animaux vont se coucher. Finis tranquillement !'); }
+      else if (!p.play.warned && s.hud.scene.isActive() && (now - s.since > 8000 || left < WARN_MS / 2)) { p.play.warned = true; s.hud.note('Bientôt, les animaux vont se coucher. Finis tranquillement !'); }
     } else if (left < -GRACE_MS) s.go('Night', { arrive: true });
   }, 1000);
 }

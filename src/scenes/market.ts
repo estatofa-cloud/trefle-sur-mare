@@ -99,8 +99,7 @@ export class Market extends Base {
     const { W, r } = view, p = me();
     this.inBasket = [];
     const bx = W * 0.44, z = this.zone;
-    const b = this.img(bx, 408, 'basket', 1.05).setInteractive();
-    b.on('pointerup', () => this.takeOut());
+    const b = this.grab(this.img(bx, 408, 'basket', 1.05), 0, () => this.takeOut());
     z.add(b);
     const step = Math.min(150, W * 0.17);
     // Trois étals au plus : le produit demandé et d'autres produits de la réserve.
@@ -212,10 +211,10 @@ export class Market extends Base {
     const refresh = () => sum.setText(`${given.reduce((a, g) => a + g.v, 0)} €`);
     const put = (v: number, x: number) => {
       if (given.length >= 14) { sfx.oops(); return; }
-      const n = given.length, o = this.fit(x, 410, `m${v}`, v >= 5 ? 58 : 42).setInteractive();
+      const n = given.length, o = this.fit(x, 410, `m${v}`, v >= 5 ? 58 : 42);
       z.add(o);
       given.push({ v, o });
-      o.on('pointerup', () => { if (this.busy) return; given = given.filter((g) => g.o !== o); o.destroy(); sfx.pop(); refresh(); });
+      this.grab(o, 260, () => { if (this.busy) return; given = given.filter((g) => g.o !== o); o.destroy(); sfx.pop(); refresh(); });
       this.tweens.add({ targets: o, x: px - 90 + (n % 7) * 30, y: 268 + Math.floor(n / 7) * 24, duration: 240 });
       sfx.coin();
       refresh();

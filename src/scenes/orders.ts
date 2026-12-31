@@ -120,7 +120,7 @@ export class Orders extends Base {
       b.add(t);
       this.counts[k] = t;
     });
-    this.fit(x0 + room / 2, 294, 'crate', 1).setScale(Math.min(260, room - 10) / this.textures.get('crate').getSourceImage().width).setInteractive().on('pointerup', () => this.takeOut());
+    this.grab(this.fit(x0 + room / 2, 294, 'crate', 1).setScale(Math.min(260, room - 10) / this.textures.get('crate').getSourceImage().width), 0, () => this.takeOut());
     this.fit(l + 60, 404, v.key, 130);
     const ok = this.btn(W - r - 78, 424, 134, 98, { fill: COLORS.green, icon: 'ic_check', tap: () => void this.check(i, ok) });
     this.instruct(this.petit ? `Mets dans la caisse : ${listing(o.lines.map((q) => words(q.item, lineTotal(q))))}. Puis touche le bouton vert.` : letter(o));
@@ -131,10 +131,10 @@ export class Orders extends Base {
     if (this.busy) return;
     const n = this.inside(k);
     if (n >= me().stock[k] || this.crate.length >= 15) { sfx.oops(); return; }
-    const o = this.fit(x, 150, ITEMS[k].tex, 46).setInteractive();
+    const o = this.fit(x, 150, ITEMS[k].tex, 46);
     this.crate.push({ item: k, o });
     this.tweens.add({ targets: o, ...this.spot(this.crate.length - 1), duration: 260, ease: 'Quad.out' });
-    o.on('pointerup', () => this.takeOut(k));
+    this.grab(o, 280, () => this.takeOut(k));
     this.counts[k]?.setText(String(me().stock[k] - n - 1));
     sfx.tick(n + 1);
     this.floatText(x, 230, String(n + 1), 40);

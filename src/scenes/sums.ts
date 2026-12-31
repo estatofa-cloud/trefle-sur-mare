@@ -58,7 +58,7 @@ export class Load extends Base {
   }
   private slot(i: number) {
     const { l, r, W } = view, x0 = l + 196, x1 = W - r - 182, step = Math.min(82, (x1 - x0 - 24) / 5);
-    return { x: (x0 + x1) / 2 + ((i % 5) - 2) * step, y: 160 + Math.floor(i / 5) * 70, k: Math.min(0.72, step / 86) };
+    return { x: (x0 + x1) / 2 + ((i % 5) - 2) * step, y: 153 + Math.floor(i / 5) * 68, k: Math.min(0.72, step / 86) };
   }
   private add1() {
     if (this.busy) return;
@@ -70,8 +70,7 @@ export class Load extends Base {
     void say(String(this.n * unit!));
     this.floatText(s.x, s.y - 20, String(this.n * unit!), 40);
     this.tweens.add({ targets: o, x: s.x, y: s.y, duration: 260, ease: 'Quad.out' });
-    o.setInteractive();
-    o.on('pointerup', () => this.remove1());
+    this.grab(o, 280, () => this.remove1());
   }
   private remove1() {
     if (this.busy) return;

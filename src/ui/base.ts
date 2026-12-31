@@ -127,6 +127,13 @@ export abstract class Base extends Phaser.Scene {
     });
     return b;
   }
+  /** Objet qu'on retire en le touchant, une fois posé (après `ms`) : en tapotant vite, on ne le reprend pas en plein vol. */
+  grab<T extends Phaser.GameObjects.GameObject>(o: T, ms: number, tap: () => void): T {
+    let held = false;
+    this.time.delayedCall(ms, () => { if (o.active) o.setInteractive(); });
+    o.on('pointerdown', () => { held = true; }).on('pointerout', () => { held = false; }).on('pointerup', () => { if (held) tap(); held = false; });
+    return o;
+  }
   /** Haut-parleur : toujours en haut à droite, réécoute la consigne. */
   speaker(x: number, y: number, size = 82): Btn {
     return this.btn(x, y, size, size, { fill: COLORS.blue, icon: 'ic_speaker', quiet: true, tap: () => this.repeat() });
@@ -138,11 +145,12 @@ export abstract class Base extends Phaser.Scene {
     if (aloud) void say(text);
   }
   /** Bandeau du haut : retour, consigne, haut-parleur. */
-  header(o: { back?: () => void; syl?: string; text?: string; icon?: string }): Box {
+  /** `room` : place gardée à droite du bandeau, par exemple pour le porte-monnaie. */
+  header(o: { back?: () => void; syl?: string; text?: string; icon?: string; room?: number }): Box {
     const { W, l, r } = view;
     if (o.back) this.btn(l + 54, 50, 88, 88, { fill: COLORS.coral, icon: 'ic_back', tap: o.back });
     this.speaker(W - r - 52, 50, 88);
-    const x0 = l + 106, x1 = W - r - 104;
+    const x0 = l + 106, x1 = W - r - 104 - (o.room ?? 0);
     const box = this.add.container((x0 + x1) / 2, 48);
     this.setBanner(box, x1 - x0, o);
     return box;
@@ -214,7 +222,9 @@ export abstract class Base extends Phaser.Scene {
     up.forEach((s) => { s.up = false; });
     if (up.length) { extra += ' Cinq réussites de suite ! La prochaine fois, je te donne un défi plus grand.'; joke = false; }
     const said = this.tell([pick(BRAVOS), extra, joke ? pick(JOKES) : ''].filter(Boolean).join(' '));
-    return Promise.all([said, this.wait(1800)]);
+    // Toucher l'écran passe à la suite, sans attendre la fin de la blague.
+    const skip = this.wait(1800).then(() => new Promise<void>((r) => { this.input.once('pointerdown', () => r()); void said.then(r); }));
+    return Promise.race([Promise.all([said, this.wait(1800)]), skip]);
   }
 
   // ---- Attentes (annulées d'office si on change d'écran) ----

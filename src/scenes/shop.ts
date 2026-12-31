@@ -18,7 +18,7 @@ export class Shop extends Base {
     this.page = d.page ?? 0;
     p.shopSeen = p.money;
     this.sky(0xcdb4f5, 0xf0e4ff);
-    this.header({ back: () => this.go('Farm'), icon: 'ic_shop', ...(this.petit ? { syl: 'La bou·tique' } : { text: 'La Brouette Magique' }) });
+    this.header({ back: () => this.go('Farm'), icon: 'ic_shop', room: 128, ...(this.petit ? { syl: 'La bou·tique' } : { text: 'La Brouette Magique' }) });
     this.panel(W - r - 170, 48, 112, 62, '#ffffff');
     this.img(W - r - 202, 45, 'm2', 0.5);
     this.txt(W - r - 154, 45, String(p.money), 28);
@@ -35,7 +35,12 @@ export class Shop extends Base {
     const b: Btn = this.btn(x, y, w, h, { fill: own ? '#d8f5c4' : sel ? '#ffe08a' : '#ffffff', quiet: true, tap: () => this.touch(it) });
     const pic = this.fit(0, this.petit ? -26 : -38, it.tex, Math.min(98, w - 30));
     b.add(pic);
-    if (!this.petit && !(sel && can && !own)) { const t = this.txt(0, 20, it.name, 18, '#4b2e1e', w - 12); if (t.height > 26) t.setScale(26 / t.height); b.add(t); }
+    if (!this.petit && !(sel && can && !own)) {
+      const t = this.txt(0, 20, it.name, 18, '#4b2e1e', w - 12);
+      // Nom sur deux lignes (cartes étroites de l'iPad) : l'image se serre, le texte reste lisible.
+      if (t.height > 26) { t.setY(11).setScale(Math.min(1, 42 / t.height)); pic.setScale(pic.scale * 0.76).setY(-52); }
+      b.add(t);
+    }
     if (own) { b.add(this.fit(0, h / 2 - 34, it.paint && p.paint === it.paint ? 'ic_star' : 'ic_check', 44)); return; }
     if (sel && can) {
       const buy = this.panel(0, h / 2 - 40, w - 20, 60, COLORS.green, 5);

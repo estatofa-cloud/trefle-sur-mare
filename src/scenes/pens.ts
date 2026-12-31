@@ -297,7 +297,7 @@ export class Compost extends Base {
       return b;
     };
     this.bins = { yes: bin(cx - bw / 2 - 8, 'bin_compost', 'Le compost', true), no: bin(cx + bw / 2 + 8, 'bin_recycle', 'Le recyclage', false) };
-    this.count = this.txt(cx + 120, 150, '', 26, '#ffffff').setStroke('#4b2e1e', 7);
+    this.count = this.txt(cx + 96, 132, '', 26, '#ffffff').setStroke('#4b2e1e', 7);
     this.show();
     this.instruct('Aide-moi à trier ! Les épluchures, la paille et les feuilles pourrissent : elles vont au compost. Le plastique, le métal et le verre se recyclent.');
   }

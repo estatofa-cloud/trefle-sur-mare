@@ -47,6 +47,8 @@ export class Farm extends Base {
   private crops: Img[] = [];
   private solids: { x: number; y: number; r: number; o: Img }[] = [];
   private armed = false;
+  /** Heure d'arrivée au champ : les premières secondes sont pour l'annonce de la saison ou de la météo. */
+  since = 0;
   private finishing = false;
   private grownStep = -1;
   private wrong = 0;
@@ -70,6 +72,7 @@ export class Farm extends Base {
 
   create() {
     const p = me();
+    this.since = Date.now();
     this.setup(this.land.base);
     this.weather = ''; this.air = []; this.bees = []; this.way = null;
     tick(p, Date.now());
