@@ -1,6 +1,6 @@
 /** L'atelier : blé → farine → pain, et lait → fromage. */
 import Phaser from 'phaser';
-import { Base, type Btn, type Img } from '../ui/base';
+import { Base, type Btn, type Img, type Won } from '../ui/base';
 import { view } from '../core/view';
 import { me, persist } from '../core/save';
 import { record, RECIPES, rounds, type Machine } from '../core/state';
@@ -10,7 +10,7 @@ import { sfx } from '../core/sfx';
 import { say } from '../core/voice';
 
 /** `n` : nombre de tournées choisies ; tant qu'il manque, on pose d'abord la petite question. */
-interface CraftData { m?: Machine; n?: number; piles?: [number, number]; shape?: { want: Shape; choices: Shape[] }; tries?: number }
+interface CraftData extends Won { m?: Machine; n?: number; piles?: [number, number]; shape?: { want: Shape; choices: Shape[] }; tries?: number }
 const LIST: Machine[] = ['mill', 'oven', 'dairy'];
 
 export class Craft extends Base {
@@ -21,6 +21,7 @@ export class Craft extends Base {
   create(d: CraftData) {
     this.d = d;
     this.setup('#f3d9ab');
+    if (this.onward(d)) return;
     this.busy = false;
     const { W } = view;
     this.add.rectangle(0, 0, W, 480, 0xf3d9ab).setOrigin(0);
@@ -169,6 +170,7 @@ export class Craft extends Base {
       this.busy = true;
       p.stock[rec.from] -= n * rec.per[p.level];
       p.stock[rec.to] += total;
+      this.won(this.d, 'Craft');
       this.award({ mill: 'farine', oven: 'pain', dairy: 'fromage' }[m]);
       persist();
       void this.wait(800).then(async () => {

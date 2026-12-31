@@ -16,6 +16,8 @@ export type Txt = Phaser.GameObjects.Text;
 export const COLORS = { coral: '#ff6b4a', green: '#58b947', blue: '#3f9be8', yellow: '#ffc93c', cream: '#fff6e0', violet: '#9b6bdf' };
 
 export interface Btn extends Box { bg: Img; icon?: Img; label?: Txt; enabled: boolean }
+/** Où aller une fois la réussite fêtée. */
+export interface Won { won?: [string, object] }
 interface BtnOpts { fill?: string; icon?: string; iconSize?: number; label?: string; size?: number; tap: () => void; quiet?: boolean }
 
 export abstract class Base extends Phaser.Scene {
@@ -48,6 +50,10 @@ export abstract class Base extends Phaser.Scene {
     this.cameras.main.fadeOut(160, 255, 246, 224);
     this.time.delayedCall(180, () => { this.scene.stop('Hud'); this.scene.start(key, data); });
   }
+
+  /** Une réussite déjà comptée : si l'écran change de forme pendant les félicitations, on passe à la suite sans la recompter. */
+  protected won(d: Won, key: string, data: object = {}) { d.won = [key, data]; }
+  protected onward(d: Won) { if (!d.won) return false; this.go(...d.won); return true; }
 
   // ---- Dessin ----
   img(x: number, y: number, key: string, size = 1): Img {
@@ -111,6 +117,8 @@ export abstract class Base extends Phaser.Scene {
       b.label = this.txt(both ? h * 0.32 : 0, -4, o.label, o.size ?? 30);
       const room = both ? w - h * 0.95 : w - 16;
       if (b.label.width > room) b.label.setScale(room / b.label.width);
+      // Un texte long se décale pour ne pas mordre sur l'image.
+      if (both) b.label.x = Math.min(w / 2 - 10 - b.label.displayWidth / 2, Math.max(b.label.x, b.icon!.x + b.icon!.displayWidth / 2 + 6 + b.label.displayWidth / 2));
       b.add(b.label);
     }
     b.setSize(w + 6, h + 6).setInteractive();

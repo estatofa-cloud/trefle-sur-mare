@@ -1,5 +1,5 @@
 /** Petits calculs de la ferme : charger les graines, ranger la récolte, emballer les œufs. */
-import { Base, COLORS, type Btn, type Img, type Txt } from '../ui/base';
+import { Base, COLORS, type Btn, type Img, type Txt, type Won } from '../ui/base';
 import { view } from '../core/view';
 import { me, persist } from '../core/save';
 import { finishStage, harvestSize, herd, record, RECIPES } from '../core/state';
@@ -17,7 +17,7 @@ function barn(s: Base) {
   g.lineStyle(5, 0x4b2e1e).lineBetween(0, 372, W, 372);
 }
 
-interface LoadData { target?: number; unit?: 1 | 10; tries?: number }
+interface LoadData extends Won { target?: number; unit?: 1 | 10; tries?: number }
 
 /** Petit fermier : charger le bon nombre de sacs en comptant à voix haute. */
 export class Load extends Base {
@@ -29,6 +29,7 @@ export class Load extends Base {
   create(d: LoadData) {
     this.d = d;
     this.setup('#e9b676');
+    if (this.onward(d)) return;
     if (!d.target) Object.assign(d, loadTarget(me().skills.compter.level), { tries: 0 });
     this.n = 0; this.loaded = []; this.busy = false;
     const { W, l, r } = view;
@@ -89,6 +90,7 @@ export class Load extends Base {
       if (!this.d.tries) record(sk, true);
       me().field.seeds = true;
       me().tractor.tool = 'sow';
+      this.won(this.d, 'Farm');
       await this.cheer(`${target} ${unit === 10 ? 'graines' : 'sacs'}, c'est parti !`);
       this.go('Farm');
       return;
@@ -110,7 +112,7 @@ export class Load extends Base {
   }
 }
 
-interface ChoiceData { use: 'sow' | 'harvest' | 'eggs' | 'cow' | 'sheep' | 'mill' | 'dairy'; eggs?: number; rounds?: number; q?: Problem; tries?: number }
+interface ChoiceData extends Won { use: 'sow' | 'harvest' | 'eggs' | 'cow' | 'sheep' | 'mill' | 'dairy'; eggs?: number; rounds?: number; q?: Problem; tries?: number }
 
 /** Une question posée par la situation, avec les objets à regarder et à compter. */
 export class Choice extends Base {
@@ -130,6 +132,7 @@ export class Choice extends Base {
   create(d: ChoiceData) {
     this.d = d;
     this.setup('#e9b676');
+    if (this.onward(d)) return;
     const p = me(), k = p.skills;
     d.tries ??= 0;
     const { use } = d;
@@ -295,6 +298,7 @@ export class Choice extends Base {
     if (use === 'mill' || use === 'dairy') { extra = use === 'mill' ? 'Au moulin !' : 'Au chaudron !'; after = ['Craft', { m: use, n: q!.answer }]; }
     if (use === 'eggs') { after = ['Pens', { kind: 'hen' }]; this.award('oeuf'); }
     if (use === 'eggs') extra = q!.kind === 'boxes' ? `${q!.answer} ${q!.answer > 1 ? 'boîtes pleines' : 'boîte pleine'} !` : `${words('egg', q!.a)}, tout frais !`;
+    this.won(this.d, ...after);
     persist();
     await this.cheer(extra, use === 'harvest' || use === 'eggs');
     this.go(...after);

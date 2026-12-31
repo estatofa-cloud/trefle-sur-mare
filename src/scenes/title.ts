@@ -72,7 +72,7 @@ export class Title extends Base {
       const name = this.txt(0, 50, p.name, 38);
       if (name.width > cw - 24) name.setScale((cw - 24) / name.width);
       b.add([this.img(0, -56, `kid${p.avatar}`, 1.25), name, this.txt(0, 90, p.level === 'petit' ? 'Petit fermier' : 'Grand fermier', 21, '#8f5b2e'), this.img(-36, 122, 'm2', 0.5), this.txt(20, 121, `${p.money} €`, 26)]);
-      this.btn(x + cw / 2 - 26, y - 136, 88, 84, { fill: '#ffffff', icon: 'ic_pencil', tap: () => this.go('Edit', { slot: i }) });
+      this.btn(x + cw / 2 - 26, y - 122, 88, 84, { fill: '#ffffff', icon: 'ic_pencil', tap: () => this.go('Edit', { slot: i }) });
     });
     this.instruct(save.profiles.some(Boolean) ? 'Qui joue ? Touche ton visage !' : 'Bienvenue à Trèfle-sur-Mare ! Touche le plus pour créer ta ferme.', true);
   }

@@ -1,6 +1,6 @@
 /** Les enclos : nourrir, abreuver, brosser, soigner, puis ramasser, traire, tondre ou trier. */
 import type Phaser from 'phaser';
-import { Base, type Box, type Btn, type Img, type Txt } from '../ui/base';
+import { Base, type Box, type Btn, type Img, type Txt, type Won } from '../ui/base';
 import { H, view } from '../core/view';
 import { me, persist } from '../core/save';
 import { HEN_REST_MS, herd, PEN_REST_MS, record, tick, yieldOf, type HenState, type Kind, type Need } from '../core/state';
@@ -261,7 +261,7 @@ export class Pens extends Base {
   private fitScale(o: Img, max: number) { return max / Math.max(o.width, o.height); }
 }
 
-interface Sorting { list?: number[]; at?: number; miss?: number }
+interface Sorting extends Won { list?: number[]; at?: number; miss?: number }
 /** La porcherie propre : trier ce qui devient de la terre et ce qui se recycle. */
 export class Compost extends Base {
   private busy = false;
@@ -275,6 +275,7 @@ export class Compost extends Base {
   create(d: Sorting) {
     this.d = d;
     this.setup('#8ed653');
+    if (this.onward(d)) return;
     this.busy = false;
     if (!d.list) {
       // Toujours un mélange des deux familles.
@@ -333,6 +334,7 @@ export class Compost extends Base {
     const p = me();
     p.pens.pig.ready = 0;
     p.compost++;
+    this.won(d, 'Pens', { kind: 'pig' });
     this.award('tri');
     persist();
     this.thing?.setVisible(false); this.name?.setVisible(false);

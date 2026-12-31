@@ -257,13 +257,17 @@ export function currentGoal(p: Profile, cheapest: number): GoalId {
   const beginner = s === 'plough' && p.harvests === 0;
   if (beginner) return 'plough';
   const order = p.orders[p.active];
+  // Une récolte sur deux, on passe voir les cochons avant de labourer : leur compost nourrit la terre.
+  const pigs = s === 'plough' && p.harvests % 2 === 0 && !p.compost && penBusy(p, 'pig');
   if (order) {
     const lack = missing(p, order);
     if (!lack.length) return 'orders';
+    if (pigs) return 'pig';
     for (const m of lack) { const g = stepFor(p, m.item); if (g) return g; }
   }
   const first = p.harvests === 0;
   if (p.nest > 0) return 'eggs';
+  if (pigs) return 'pig';
   // Après deux tournées de soins, on retourne au champ : sinon il serait oublié.
   const care = s !== 'plough' || p.chores < 2;
   if (care && p.hens.some((h) => h.need)) return 'hens';

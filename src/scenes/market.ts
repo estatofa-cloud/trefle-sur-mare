@@ -4,7 +4,7 @@ import { H, view } from '../core/view';
 import { me, persist } from '../core/save';
 import { free, PRICE, record, stockTotal, type Item } from '../core/state';
 import { choicesFor, sale, type Sale } from '../core/problems';
-import { euros, ITEMS, JOKES, pick, VILLAGERS, words } from '../core/content';
+import { askPrice, euros, ITEMS, JOKES, pick, VILLAGERS, words } from '../core/content';
 import { sfx } from '../core/sfx';
 import { say } from '../core/voice';
 
@@ -169,8 +169,8 @@ export class Market extends Base {
     const { qty, price, total } = this.s, z = this.zone, { W } = view;
     z.removeAll(true);
     this.busy = false;
-    this.bubble(`${words(this.item, qty)} à ${price} € chacun. Combien je te dois ?`);
-    this.instruct(`${words(this.item, qty)}, à ${euros(price)} chacun. Combien ça fait ?`);
+    this.bubble(`${words(this.item, qty)} à ${price} €${qty < 2 ? '' : ITEMS[this.item].fem ? ' chacune' : ' chacun'}. Combien je te dois ?`);
+    this.instruct(askPrice(this.item, qty, price));
     let miss = 0;
     const opts: Btn[] = [];
     const list = choicesFor(total, [total + price, total - price, qty + price], Math.random);

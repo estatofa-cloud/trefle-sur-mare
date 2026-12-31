@@ -57,6 +57,15 @@ describe('ferme', () => {
     p.stock.egg = 6; expect(currentGoal(p, 8)).toBe('market');
     p.stock.egg = 0; p.money = 10; expect(currentGoal(p, 8)).toBe('shop');
   });
+  it('après une récolte sur deux, l\'objectif mène aux cochons', () => {
+    for (const lv of ['petit', 'grand'] as const) {
+      const p = newProfile('Test', 0, lv);
+      p.harvests = 1; expect(currentGoal(p, 8)).not.toBe('pig');
+      p.harvests = 2; expect(currentGoal(p, 8)).toBe('pig');
+      fillOrders(p); p.active = 0; expect(currentGoal(p, 8)).toBe('pig');
+      p.compost = 1; expect(currentGoal(p, 8)).not.toBe('pig');
+    }
+  });
   it('plus dur après 5 réussites, plus facile après 2 erreurs', () => {
     const s = newProfile('T', 0, 'petit').skills.compter;
     for (let i = 0; i < 5; i++) record(s, true);

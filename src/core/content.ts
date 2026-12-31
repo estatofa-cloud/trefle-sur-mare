@@ -1,23 +1,27 @@
 /** Tous les textes, noms et personnages. 100 % originaux. */
 import type { Crop, GoalId, Item, Kind, Machine, Need, Weather } from './state';
 
-export const ITEMS: Record<Item, { tex: string; one: string; many: string }> = {
+export const ITEMS: Record<Item, { tex: string; one: string; many: string; /** Nom féminin : « 4 € chacune ». */ fem?: true }> = {
   egg: { tex: 'egg', one: 'œuf', many: 'œufs' },
   wheat: { tex: 'sack_wheat', one: 'sac de blé', many: 'sacs de blé' },
   milk: { tex: 'milk', one: 'litre de lait', many: 'litres de lait' },
-  wool: { tex: 'wool', one: 'pelote de laine', many: 'pelotes de laine' },
+  wool: { tex: 'wool', one: 'pelote de laine', many: 'pelotes de laine', fem: true },
   flour: { tex: 'flour', one: 'sac de farine', many: 'sacs de farine' },
   bread: { tex: 'bread', one: 'pain', many: 'pains' },
   cheese: { tex: 'cheese', one: 'fromage', many: 'fromages' },
   radis: { tex: 'radis', one: 'radis', many: 'radis' },
-  tomate: { tex: 'tomate', one: 'tomate', many: 'tomates' },
-  citrouille: { tex: 'citrouille', one: 'citrouille', many: 'citrouilles' },
+  tomate: { tex: 'tomate', one: 'tomate', many: 'tomates', fem: true },
+  citrouille: { tex: 'citrouille', one: 'citrouille', many: 'citrouilles', fem: true },
   poireau: { tex: 'poireau', one: 'poireau', many: 'poireaux' },
 };
 /** Espace insécable : le nombre reste collé au mot. */
 export const words = (item: Item, n: number) => `${n}\u00a0${n > 1 ? ITEMS[item].many : ITEMS[item].one}`;
 /** Sommes d'argent dites à voix haute ; au-delà de `max`, on reste juste sans tout détailler. */
 export const euros = (n: number, max = 200) => (n > max ? `plus de ${max} euros` : `${n} ${n > 1 ? 'euros' : 'euro'}`);
+/** Le prix à calculer, dit à voix haute, avec le bon accord. */
+export const askPrice = (item: Item, n: number, price: number) => (n < 2 ? `Je voudrais ${words(item, n)}, s'il te plaît. Ça coûte ${euros(price)}. Combien ça fait ?`
+  : ITEMS[item].fem ? `Je voudrais ${words(item, n)}, s'il te plaît. Chaque ${ITEMS[item].one} coûte ${euros(price)}. Combien ça fait ?`
+    : `${words(item, n)}, à ${euros(price)} chacun. Combien ça fait ?`);
 /** « 2 pains, 1 fromage et 3 œufs » */
 export const listing = (parts: string[]) => (parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} et ${parts[parts.length - 1]}`);
 

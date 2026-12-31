@@ -45,6 +45,7 @@ range(1, 45).forEach((n) => put(`Il manque ${euros(n)}.`));
 range(1, 110).forEach((n) => put(`Tu gagnes ${euros(n)}.`));
 range(1, 49).forEach((n) => { put(`Voilà ${euros(n)}.`); put(`Ça coûte ${euros(n)}.`); put(`Ça fait ${euros(n)} !`); put(`On rend ${euros(n)}.`); put(`Pars de ${n},`); put(`Je pars de ${n}.`); put(`plus ${n},`); });
 [5, 10, 20, 50].forEach((n) => { put(`Je te donne ${n} euros.`); put(`et avance jusqu'à ${n}.`); });
+['Chaque tomate coûte 4 euros.', 'Chaque citrouille coûte 5 euros.', 'Chaque pelote de laine coûte 4 euros.'].forEach((s) => put(s));
 range(1, 10).forEach((n) => { put(`à ${euros(n)} chacun.`); put(`Compte de ${n} en ${n},`); put(`${n} rangées.`); put(`Patapouf trace ${n} rangées.`); put(`Il sème ${n} graines par rangée.`); for (const m of range(1, 10)) put(`${m} fois ${n},`); });
 range(1, 12).forEach((n) => { put(`${n} fois.`); put(`J'en voudrais ${n} :`); });
 range(0, 20).forEach((n) => put(`Il y en a ${n}.`));

@@ -3,9 +3,9 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { keyOf, plan, sentences } from '../src/core/clips';
 import { STICKERS } from '../src/core/book';
-import { BRAVOS, CROPS, euros, goalInfo, GOALS, ITEMS, JOKES, LETTERS, SHOP, words } from '../src/core/content';
+import { askPrice, BRAVOS, CROPS, euros, goalInfo, GOALS, ITEMS, JOKES, LETTERS, SHOP, words } from '../src/core/content';
 import { addProblem, rowsProblem, shareProblem } from '../src/core/problems';
-import type { Crop, Item } from '../src/core/state';
+import { PRICE, type Crop, type Item } from '../src/core/state';
 
 const file = 'public/voix/index.json', index: Record<string, number[]> = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
 const gaps = (texts: string[]) => [...new Set(texts.flatMap((t) => plan(t, (k) => k in index).missing))];
@@ -26,6 +26,8 @@ describe('voix', () => {
     for (let n = 0; n <= 230; n++) t.push(`Tu as ${euros(n)}.`);
     for (const k of Object.keys(ITEMS) as Item[]) for (let n = 1; n <= 12; n++) t.push(`Je voudrais ${words(k, n)}, s'il te plaît.`);
     for (let i = 0; i < 2000; i++) for (const q of [addProblem(i % 5), shareProblem(i % 5), rowsProblem(i % 5)]) t.push(q.text, q.hint, `Ça fait ${q.answer} ! Touche le ${q.answer}.`);
+    // Au marché : chacun, chacune, ou un seul produit.
+    for (const k of Object.keys(ITEMS) as Item[]) for (let n = 1; n <= 10; n++) t.push(askPrice(k, n, PRICE.grand[k]));
     expect(gaps(t)).toEqual([]);
   });
   it('les fichiers annoncés existent en entier', () => {
